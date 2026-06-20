@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Home - PRODIGY Authentication{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-top">
+        <div class="hero-content">
+            <div class="hero-eyebrow">System status: operational</div>
+            <h1 class="hero-title">Authentication,<br>built to be <span class="accent">watched</span>.</h1>
+            <p class="hero-subtitle">Every login hashes, verifies, and signs a session in plain sight — no black box. Sign up and see exactly what protects your account.</p>
+
+            <div class="hero-buttons">
+                <a href="{{ url_for('register') }}" class="btn btn-primary">
+                    <span class="btn-text">Create account</span>
+                    <span class="btn-icon">→</span>
+                </a>
+                <a href="{{ url_for('login') }}" class="btn btn-secondary">
+                    <span class="btn-text">Sign in</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-demo" id="heroDemo">
+            <div class="security-console">
+                <div class="console-header">
+                    <span class="console-title">live_session.log</span>
+                    <div class="console-dots">
+                        <span class="live"></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </div>
+                <div class="console-log" id="heroConsoleLog"></div>
+                <div class="console-meter">
+                    <div class="meter-row">
+                        <span>Hash algorithm</span>
+                        <span class="meter-value">PBKDF2-SHA256</span>
+                    </div>
+                    <div class="meter-row">
+                        <span>Salt rounds</span>
+                        <span class="meter-value" id="meterRounds">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-features">
+        <div class="feature-card">
+            <div class="feature-icon">⌁</div>
+            <h3>Hashed, not stored</h3>
+            <p>Passwords are run through PBKDF2-SHA256 before they ever touch the database. The plaintext never persists.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">⧉</div>
+            <h3>Sessions you can trust</h3>
+            <p>Login state is tracked server-side with Flask-Login, so protected routes verify on every request — not just on entry.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">◧</div>
+            <h3>Built responsive</h3>
+            <p>One layout, every screen — from a phone in the field to a widescreen monitor at a desk.</p>
+        </div>
+    </div>
+</section>
+
+<script>
+(function() {
+    const steps = [
+        { ts: '00:00.12', type: 'info', msg: 'Receiving credentials over TLS' },
+        { ts: '00:00.31', type: 'ok',   msg: 'Email format validated' },
+        { ts: '00:00.44', type: 'info', msg: 'Generating 16-byte salt' },
+        { ts: '00:00.58', type: 'ok',   msg: 'Salt generated' },
+        { ts: '00:00.73', type: 'info', msg: 'Hashing password — PBKDF2-SHA256' },
+        { ts: '00:01.02', type: 'ok',   msg: 'Hash complete · 260,000 rounds' },
+        { ts: '00:01.14', type: 'info', msg: 'Writing record to user store' },
+        { ts: '00:01.27', type: 'ok',   msg: 'Account persisted' },
+        { ts: '00:01.39', type: 'info', msg: 'Issuing session token' },
+        { ts: '00:01.51', type: 'ok',   msg: 'Session active — access granted' },
+    ];
+
+    const log = document.getElementById('heroConsoleLog');
+    const meter = document.getElementById('meterRounds');
+    let i = 0;
+    let rounds = 0;
+
+    function renderLine(step) {
+        const el = document.createElement('div');
+        el.className = 'console-line ' + step.type;
+        el.innerHTML = '<span class="ts">' + step.ts + '</span><span class="msg">' + step.msg + '</span>';
+        log.appendChild(el);
+        requestAnimationFrame(() => el.classList.add('show'));
+    }
+
+    function tick() {
+        if (i < steps.length) {
+            renderLine(steps[i]);
+            rounds = Math.min(260000, rounds + 26000 + Math.floor(Math.random() * 30000));
+            meter.textContent = rounds.toLocaleString();
+            i++;
+            setTimeout(tick, 480 + Math.random() * 260);
+        } else {
+            setTimeout(() => {
+                log.innerHTML = '';
+                i = 0;
+                rounds = 0;
+                meter.textContent = '0';
+                setTimeout(tick, 600);
+            }, 2600);
+        }
+    }
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        tick();
+    } else {
+        steps.forEach(renderLine);
+        meter.textContent = '260,000';
+    }
+})();
+</script>
+{% endblock %}

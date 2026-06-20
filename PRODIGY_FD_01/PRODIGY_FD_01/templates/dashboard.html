@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - PRODIGY Authentication{% endblock %}
+
+{% block content %}
+<div class="dashboard-wrapper">
+    <div class="dashboard-header">
+        <div class="dashboard-eyebrow">Session active</div>
+        <h1>Welcome, <span class="username-highlight">{{ current_user.username }}</span></h1>
+        <p class="dashboard-subtitle">You're authenticated and viewing a protected route</p>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="dashboard-card">
+            <div class="card-icon">✓</div>
+            <h3>Authentication success</h3>
+            <p class="card-content">You are logged in and have access to protected content.</p>
+            <span class="card-badge success">Active</span>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon">⌁</div>
+            <h3>Password security</h3>
+            <p class="card-content">Your password is encrypted with PBKDF2-SHA256, an industry-standard hashing algorithm.</p>
+            <span class="card-badge info">Secure</span>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon">⧉</div>
+            <h3>Protected route</h3>
+            <p class="card-content">This page is only reachable with a valid, server-verified session.</p>
+            <span class="card-badge success">Verified</span>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-icon">◧</div>
+            <h3>Account details</h3>
+            <p class="card-content">
+                <strong>Email:</strong> {{ current_user.email }}<br>
+                <strong>Signed in via:</strong> {{ 'Google' if current_user.auth_provider == 'google' else 'Email & password' }}<br>
+                <strong>Member since:</strong> {{ current_user.created_at.strftime('%B %d, %Y') if current_user.created_at else 'N/A' }}
+            </p>
+        </div>
+    </div>
+
+    <div class="dashboard-actions">
+        <a href="{{ url_for('home') }}" class="btn btn-secondary">
+            <span class="btn-text">Back to home</span>
+        </a>
+        <a href="{{ url_for('logout') }}" class="btn btn-danger">
+            <span class="btn-text">Sign out</span>
+        </a>
+    </div>
+
+    <div class="dashboard-info">
+        <h3>Security tips</h3>
+        <ul class="tips-list">
+            <li>Never share your password with anyone</li>
+            <li>Use a unique password for this account</li>
+            <li>Sign out when using shared computers</li>
+            <li>Check your email regularly for security alerts</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
